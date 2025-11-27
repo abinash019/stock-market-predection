@@ -2,107 +2,346 @@
 <html>
 
 <head>
-  <title>Stock Prediction API</title>
+  <title>Advanced Stock Prediction</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body {
-      font-family: Arial, sans-serif;
-      margin: 40px;
-      background-color: #f5f5f5;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 1200px;
+      max-width: 1400px;
       margin: 0 auto;
       background: white;
       padding: 30px;
-      border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 2.5em;
+    }
+
+    .header p {
+      color: #666;
+      font-size: 1.2em;
     }
 
     .input-group {
-      margin: 20px 0;
+      margin: 30px 0;
       text-align: center;
     }
 
     input,
     button {
-      padding: 12px 20px;
-      margin: 5px;
-      border: 1px solid #ddd;
-      border-radius: 5px;
+      padding: 15px 25px;
+      margin: 10px;
+      border: none;
+      border-radius: 8px;
       font-size: 16px;
+      transition: all 0.3s ease;
     }
 
     input {
-      width: 200px;
+      width: 250px;
+      border: 2px solid #e0e0e0;
+    }
+
+    input:focus {
+      border-color: #667eea;
+      outline: none;
     }
 
     button {
-      background: #007bff;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
-      border: none;
       cursor: pointer;
+      font-weight: bold;
     }
 
     button:hover {
-      background: #0056b3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
     }
 
     button:disabled {
-      background: #6c757d;
+      background: #ccc;
+      transform: none;
+      box-shadow: none;
       cursor: not-allowed;
     }
 
-    .chart-container {
-      margin: 30px 0;
-      height: 400px;
+    .btn-advanced {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
     }
 
-    .prediction {
-      background: #f8f9fa;
+    .chart-container {
+      margin: 40px 0;
+      height: 400px;
+      background: white;
       padding: 20px;
-      border-radius: 5px;
-      margin: 20px 0;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .prediction,
+    .models-result,
+    .comparison-section {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      margin: 25px 0;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      border-left: 5px solid #667eea;
+    }
+
+    .comparison-section {
+      border-left-color: #f5576c;
     }
 
     .error {
-      background: #f8d7da;
-      color: #721c24;
-      padding: 15px;
-      border-radius: 5px;
-      margin: 10px 0;
+      background: #ffe6e6;
+      color: #d63031;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border-left: 5px solid #d63031;
     }
 
     .loading {
-      color: #6c757d;
+      color: #666;
       text-align: center;
-      padding: 20px;
+      padding: 40px;
+      font-size: 1.2em;
+    }
+
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 25px;
+      margin-top: 25px;
+    }
+
+    .model-card {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 25px;
+      border-radius: 12px;
+      border-left: 5px solid;
+      transition: transform 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .model-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .model-card.rf {
+      border-left-color: #e17055;
+    }
+
+    .model-card.svm {
+      border-left-color: #00b894;
+    }
+
+    .model-card.lstm {
+      border-left-color: #0984e3;
+    }
+
+    .accuracy {
+      font-size: 2em;
+      font-weight: bold;
+      margin: 15px 0;
+      text-align: center;
+    }
+
+    .good {
+      color: #00b894;
+    }
+
+    .average {
+      color: #fdcb6e;
+    }
+
+    .poor {
+      color: #e17055;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .metric {
+      background: white;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .metric-value {
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #2d3436;
+    }
+
+    .metric-label {
+      font-size: 0.9em;
+      color: #636e72;
+      margin-top: 5px;
+    }
+
+    .comparison-chart {
+      margin: 30px 0;
+      height: 300px;
+    }
+
+    .winner-badge {
+      background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+      color: #2d3436;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-weight: bold;
+      display: inline-block;
+      margin: 10px 0;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.05);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .ranking-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .ranking-item {
+      background: white;
+      margin: 10px 0;
+      padding: 15px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .rank-1 {
+      border-left: 4px solid gold;
+    }
+
+    .rank-2 {
+      border-left: 4px solid silver;
+    }
+
+    .rank-3 {
+      border-left: 4px solid #cd7f32;
+    }
+
+    .model-icon {
+      font-size: 2em;
+      margin-right: 15px;
+    }
+
+    .confusion-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .confusion-cell {
+      padding: 10px;
+      border-radius: 5px;
+      text-align: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    .tp {
+      background: #00b894;
+    }
+
+    .fp {
+      background: #e17055;
+    }
+
+    .tn {
+      background: #0984e3;
+    }
+
+    .fn {
+      background: #fdcb6e;
+      color: #2d3436;
     }
   </style>
 </head>
 
 <body>
   <div class="container">
-    <h1>📈 Stock Prediction System</h1>
-    <p>Enter a stock ticker symbol (e.g., AAPL, TSLA, GOOGL, MSFT)</p>
+    <div class="header">
+      <h1>🤖 Advanced Stock Prediction System</h1>
+      <p>Compare AI Models • Make Smarter Decisions • Real-time Analysis</p>
+    </div>
 
     <div class="input-group">
-      <input type="text" id="tickerInput" placeholder="Enter stock ticker (e.g., AAPL)" value="AAPL">
-      <button onclick="loadStockData()" id="loadBtn">Get Data & Prediction</button>
+      <input type="text" id="tickerInput" placeholder="Enter stock ticker (e.g., AAPL, TSLA, GOOGL)" value="AAPL">
+      <button onclick="loadStockData()" id="loadBtn">Get Simple Prediction</button>
+      <button onclick="loadAdvancedPrediction()" id="advancedBtn" class="btn-advanced">Get Advanced Analysis (All
+        Models)</button>
     </div>
 
     <div id="loading" class="loading" style="display: none;">
-      Loading stock data...
+      <div>🔄 Training AI Models & Analyzing Market Data...</div>
+      <div style="font-size: 0.9em; margin-top: 10px; color: #999;">This may take a few seconds</div>
     </div>
 
-    <div id="errorMessage" class="error" style="display: none;">
-      <!-- Error messages will appear here -->
-    </div>
+    <div id="errorMessage" class="error" style="display: none;"></div>
 
+    <!-- Simple Prediction Result -->
     <div id="predictionResult" class="prediction" style="display: none;">
-      <h3>Prediction Result</h3>
+      <h3>🎯 Simple Prediction Result</h3>
       <div id="predictionContent"></div>
+    </div>
+
+    <!-- Advanced Models Result -->
+    <div id="modelsResult" class="models-result" style="display: none;">
+      <h3>🤖 Advanced AI Models Analysis</h3>
+      <div id="modelsSummary"></div>
+      <div class="models-grid" id="modelsGrid"></div>
+    </div>
+
+    <!-- Comparison Section -->
+    <div id="comparisonResult" class="comparison-section" style="display: none;">
+      <h3>🏆 Model Comparison & Performance</h3>
+      <div id="comparisonContent"></div>
+      <div class="comparison-chart">
+        <canvas id="comparisonChart"></canvas>
+      </div>
     </div>
 
     <div class="chart-container">
@@ -112,17 +351,13 @@
 
   <script>
     let stockChart = null;
+    let comparisonChart = null;
 
     function showError(message) {
       const errorDiv = document.getElementById('errorMessage');
-      errorDiv.innerHTML = message;
+      errorDiv.innerHTML = `<strong>❌ Error:</strong> ${message}`;
       errorDiv.style.display = 'block';
-
-      // Hide other sections
-      document.getElementById('predictionResult').style.display = 'none';
-      if (stockChart) {
-        stockChart.destroy();
-      }
+      hideAllResults();
     }
 
     function hideError() {
@@ -132,16 +367,38 @@
     function showLoading() {
       document.getElementById('loading').style.display = 'block';
       document.getElementById('loadBtn').disabled = true;
+      document.getElementById('advancedBtn').disabled = true;
     }
 
     function hideLoading() {
       document.getElementById('loading').style.display = 'none';
       document.getElementById('loadBtn').disabled = false;
+      document.getElementById('advancedBtn').disabled = false;
+    }
+
+    function hideAllResults() {
+      document.getElementById('predictionResult').style.display = 'none';
+      document.getElementById('modelsResult').style.display = 'none';
+      document.getElementById('comparisonResult').style.display = 'none';
+    }
+
+    function getAccuracyClass(accuracy) {
+      if (accuracy >= 0.65) return 'good';
+      if (accuracy >= 0.55) return 'average';
+      return 'poor';
+    }
+
+    function getMetricColor(value, type) {
+      if (type === 'accuracy' || type === 'winning_rate') {
+        if (value >= 0.65) return '#00b894';
+        if (value >= 0.55) return '#fdcb6e';
+        return '#e17055';
+      }
+      return '#0984e3';
     }
 
     async function loadStockData() {
       const ticker = document.getElementById('tickerInput').value.toUpperCase().trim();
-
       if (!ticker) {
         showError('Please enter a stock ticker symbol');
         return;
@@ -149,42 +406,64 @@
 
       showLoading();
       hideError();
+      hideAllResults();
 
       try {
-        // Test connection first
         const healthResponse = await fetch('/api/health');
-        if (!healthResponse.ok) {
-          throw new Error('Backend server is not responding');
-        }
+        if (!healthResponse.ok) throw new Error('Backend server is not responding');
 
-        // Get stock data
         const response = await fetch(`/api/stock/${ticker}`);
         const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Failed to fetch data for ${ticker}`);
+        if (data.error) throw new Error(data.error);
 
-        if (!response.ok) {
-          throw new Error(data.error || `Failed to fetch data for ${ticker}`);
-        }
-
-        if (data.error) {
-          throw new Error(data.error);
-        }
-
-        // Display chart
         displayChart(data);
 
-        // Get prediction
         const predictionResponse = await fetch(`/api/predict/${ticker}`);
         const prediction = await predictionResponse.json();
-
-        if (!predictionResponse.ok) {
-          throw new Error(prediction.error || 'Failed to get prediction');
-        }
+        if (!predictionResponse.ok) throw new Error(prediction.error || 'Failed to get prediction');
 
         displayPrediction(prediction);
 
       } catch (error) {
         console.error('Error:', error);
-        showError(`Error: ${error.message}. Make sure the backend server is running and the stock symbol is correct.`);
+        showError(`Error: ${error.message}`);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function loadAdvancedPrediction() {
+      const ticker = document.getElementById('tickerInput').value.toUpperCase().trim();
+      if (!ticker) {
+        showError('Please enter a stock ticker symbol');
+        return;
+      }
+
+      showLoading();
+      hideError();
+      hideAllResults();
+
+      try {
+        const healthResponse = await fetch('/api/health');
+        if (!healthResponse.ok) throw new Error('Backend server is not responding');
+
+        const response = await fetch(`/api/stock/${ticker}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Failed to fetch data for ${ticker}`);
+        if (data.error) throw new Error(data.error);
+
+        displayChart(data);
+
+        const predictionResponse = await fetch(`/api/advanced-predict/${ticker}`);
+        const prediction = await predictionResponse.json();
+        if (!predictionResponse.ok) throw new Error(prediction.error || 'Failed to get advanced prediction');
+
+        displayAdvancedPrediction(prediction);
+
+      } catch (error) {
+        console.error('Error:', error);
+        showError(`Error: ${error.message}`);
       } finally {
         hideLoading();
       }
@@ -192,10 +471,7 @@
 
     function displayChart(stockData) {
       const ctx = document.getElementById('stockChart').getContext('2d');
-
-      if (stockChart) {
-        stockChart.destroy();
-      }
+      if (stockChart) stockChart.destroy();
 
       const dates = stockData.data.map(d => d.Date);
       const prices = stockData.data.map(d => d.Close);
@@ -207,9 +483,9 @@
           datasets: [{
             label: `${stockData.ticker} Price`,
             data: prices,
-            borderColor: 'rgb(75, 192, 192)',
-            backgroundColor: 'rgba(75, 192, 192, 0.1)',
-            borderWidth: 2,
+            borderColor: 'rgb(102, 126, 234)',
+            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+            borderWidth: 3,
             tension: 0.1,
             fill: true
           }]
@@ -220,21 +496,18 @@
           plugins: {
             title: {
               display: true,
-              text: `${stockData.ticker} Stock Price History`
+              text: `${stockData.ticker} Stock Price History`,
+              font: { size: 16 }
             }
           },
           scales: {
             x: {
-              title: {
-                display: true,
-                text: 'Date'
-              }
+              title: { display: true, text: 'Date' },
+              grid: { color: 'rgba(0,0,0,0.1)' }
             },
             y: {
-              title: {
-                display: true,
-                text: 'Price ($)'
-              }
+              title: { display: true, text: 'Price ($)' },
+              grid: { color: 'rgba(0,0,0,0.1)' }
             }
           }
         }
@@ -245,19 +518,267 @@
       const predictionDiv = document.getElementById('predictionResult');
       const contentDiv = document.getElementById('predictionContent');
 
-      const changeColor = prediction.price_change >= 0 ? 'green' : 'red';
+      const changeColor = prediction.price_change >= 0 ? '#00b894' : '#e17055';
       const changeSymbol = prediction.price_change >= 0 ? '▲' : '▼';
 
       contentDiv.innerHTML = `
-                <p><strong>Ticker:</strong> ${prediction.ticker}</p>
-                <p><strong>Current Price:</strong> $${prediction.current_price}</p>
-                <p><strong>Price Change:</strong> <span style="color: ${changeColor}">${changeSymbol} $${Math.abs(prediction.price_change)}</span></p>
-                <p><strong>Prediction:</strong> <span style="color: ${prediction.prediction === 'UP' ? 'green' : 'red'}">${prediction.prediction}</span></p>
-                <p><strong>Confidence:</strong> ${(prediction.confidence * 100).toFixed(2)}%</p>
-                <p><strong>Last Updated:</strong> ${new Date(prediction.timestamp).toLocaleString()}</p>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                    <div class="metric">
+                        <div class="metric-value">${prediction.ticker}</div>
+                        <div class="metric-label">Ticker Symbol</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">$${prediction.current_price}</div>
+                        <div class="metric-label">Current Price</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" style="color: ${changeColor}">${changeSymbol} $${Math.abs(prediction.price_change).toFixed(2)}</div>
+                        <div class="metric-label">Price Change</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" style="color: ${prediction.prediction === 'UP' ? '#00b894' : '#e17055'}">${prediction.prediction}</div>
+                        <div class="metric-label">Prediction</div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; text-align: center;">
+                    <div class="metric-value">${(prediction.confidence * 100).toFixed(2)}%</div>
+                    <div class="metric-label">Confidence Level</div>
+                </div>
             `;
 
       predictionDiv.style.display = 'block';
+    }
+
+    function displayAdvancedPrediction(prediction) {
+      const modelsDiv = document.getElementById('modelsResult');
+      const summaryDiv = document.getElementById('modelsSummary');
+      const gridDiv = document.getElementById('modelsGrid');
+      const comparisonDiv = document.getElementById('comparisonResult');
+      const comparisonContent = document.getElementById('comparisonContent');
+
+      // Show current market analysis
+      const changeColor = prediction.current.price_change >= 0 ? '#00b894' : '#e17055';
+      const changeSymbol = prediction.current.price_change >= 0 ? '▲' : '▼';
+
+      summaryDiv.innerHTML = `
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px;">
+                    <h4 style="margin: 0 0 15px 0; color: white;">🎯 Current Market Analysis</h4>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                        <div>
+                            <div style="font-size: 1.1em; font-weight: bold;">${prediction.ticker}</div>
+                            <div style="font-size: 0.9em; opacity: 0.9;">Ticker Symbol</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.1em; font-weight: bold;">$${prediction.current.price}</div>
+                            <div style="font-size: 0.9em; opacity: 0.9;">Current Price</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.1em; font-weight: bold; color: ${changeColor}">
+                                ${changeSymbol} $${Math.abs(prediction.current.price_change).toFixed(2)} (${prediction.current.price_change_percent}%)
+                            </div>
+                            <div style="font-size: 0.9em; opacity: 0.9;">Price Change</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.1em; font-weight: bold; color: ${prediction.current.prediction === 'UP' ? '#00b894' : '#e17055'}">
+                                ${prediction.current.prediction}
+                            </div>
+                            <div style="font-size: 0.9em; opacity: 0.9;">Market Trend</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+      // Display each model's results
+      gridDiv.innerHTML = '';
+      for (const [modelName, modelData] of Object.entries(prediction.models)) {
+        const metrics = modelData.metrics;
+        const accuracyClass = getAccuracyClass(metrics.accuracy);
+        const modelClass = modelName.toLowerCase().replace(' ', '-');
+
+        gridDiv.innerHTML += `
+                    <div class="model-card ${modelClass}">
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <span class="model-icon">${modelData.icon}</span>
+                            <div>
+                                <h4 style="margin: 0;">${modelName}</h4>
+                                <div style="font-size: 0.9em; color: #666;">${modelData.type}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="accuracy ${accuracyClass}">
+                            ${(metrics.accuracy * 100).toFixed(2)}%
+                        </div>
+                        <div style="text-align: center; color: #666; margin-bottom: 15px;">Accuracy</div>
+                        
+                        <div class="metrics-grid">
+                            <div class="metric">
+                                <div class="metric-value" style="color: ${getMetricColor(metrics.precision, 'precision')}">
+                                    ${(metrics.precision * 100).toFixed(1)}%
+                                </div>
+                                <div class="metric-label">Precision</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value" style="color: ${getMetricColor(metrics.recall, 'recall')}">
+                                    ${(metrics.recall * 100).toFixed(1)}%
+                                </div>
+                                <div class="metric-label">Recall</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value" style="color: ${getMetricColor(metrics.f1_score, 'f1')}">
+                                    ${(metrics.f1_score * 100).toFixed(1)}%
+                                </div>
+                                <div class="metric-label">F1 Score</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value" style="color: ${getMetricColor(metrics.winning_rate, 'winning_rate')}">
+                                    ${(metrics.winning_rate * 100).toFixed(1)}%
+                                </div>
+                                <div class="metric-label">Win Rate</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 15px;">
+                            <div style="font-size: 0.9em; color: #666; margin-bottom: 10px;">Confusion Matrix:</div>
+                            <div class="confusion-matrix">
+                                <div class="confusion-cell tp">TP: ${metrics.confusion_matrix.true_positive}</div>
+                                <div class="confusion-cell fp">FP: ${metrics.confusion_matrix.false_positive}</div>
+                                <div class="confusion-cell fn">FN: ${metrics.confusion_matrix.false_negative}</div>
+                                <div class="confusion-cell tn">TN: ${metrics.confusion_matrix.true_negative}</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 15px; font-size: 0.9em; color: #666; font-style: italic;">
+                            ${modelData.description}
+                        </div>
+                    </div>
+                `;
+      }
+
+      // Display comparison section
+      comparisonContent.innerHTML = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div class="winner-badge">
+                        🏆 Best Performing Model: ${prediction.comparison.best_model} 
+                        (${(prediction.comparison.best_accuracy * 100).toFixed(2)}% Accuracy)
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                    <div>
+                        <h4>📈 Model Rankings</h4>
+                        <ul class="ranking-list">
+                            ${prediction.comparison.model_rankings.map((model, index) => `
+                                <li class="ranking-item rank-${index + 1}">
+                                    <div style="display: flex; align-items: center;">
+                                        <span style="font-size: 1.2em; margin-right: 10px;">${index === 0 ? '🥇' : index === 1 ? '🥈' : '🥉'}</span>
+                                        <div>
+                                            <div style="font-weight: bold;">${model[0]}</div>
+                                            <div style="font-size: 0.9em; color: #666;">${prediction.models[model[0]].type}</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 1.2em; font-weight: bold; color: ${getMetricColor(model[1], 'accuracy')}">
+                                        ${(model[1] * 100).toFixed(2)}%
+                                    </div>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4>📊 Performance Summary</h4>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                            <div style="margin-bottom: 10px;">
+                                <strong>Total Models:</strong> ${prediction.model_count}
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <strong>Total Predictions:</strong> ${Object.values(prediction.models)[0]?.metrics.total_predictions || 0}
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <strong>Average Accuracy:</strong> ${(prediction.comparison.model_rankings.reduce((sum, model) => sum + model[1], 0) / prediction.model_count * 100).toFixed(2)}%
+                            </div>
+                            <div>
+                                <strong>Analysis Time:</strong> ${new Date(prediction.timestamp).toLocaleString()}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+      // Create comparison chart
+      createComparisonChart(prediction);
+
+      modelsDiv.style.display = 'block';
+      comparisonDiv.style.display = 'block';
+
+      // Log to console
+      console.log('🤖 ADVANCED PREDICTION RESULTS:');
+      console.log('Ticker:', prediction.ticker);
+      console.log('Current Price:', prediction.current.price);
+      console.log('Models Trained:', Object.keys(prediction.models));
+      console.log('Model Performance:');
+      for (const [modelName, modelData] of Object.entries(prediction.models)) {
+        console.log(`  ${modelName}: ${(modelData.metrics.accuracy * 100).toFixed(2)}% accuracy`);
+      }
+      console.log('🏆 Best Model:', prediction.comparison.best_model);
+    }
+
+    function createComparisonChart(prediction) {
+      const ctx = document.getElementById('comparisonChart').getContext('2d');
+      if (comparisonChart) comparisonChart.destroy();
+
+      const models = Object.keys(prediction.models);
+      const accuracies = models.map(model => prediction.models[model].metrics.accuracy * 100);
+      const winningRates = models.map(model => prediction.models[model].metrics.winning_rate * 100);
+      const colors = ['#e17055', '#00b894', '#0984e3'];
+
+      comparisonChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: models,
+          datasets: [
+            {
+              label: 'Accuracy (%)',
+              data: accuracies,
+              backgroundColor: colors,
+              borderColor: colors,
+              borderWidth: 2
+            },
+            {
+              label: 'Winning Rate (%)',
+              data: winningRates,
+              backgroundColor: colors.map(color => color + '80'),
+              borderColor: colors,
+              borderWidth: 2,
+              type: 'line',
+              tension: 0.4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: 'Model Performance Comparison',
+              font: { size: 16 }
+            },
+            legend: {
+              position: 'top'
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              title: {
+                display: true,
+                text: 'Percentage (%)'
+              }
+            }
+          }
+        }
+      });
     }
 
     // Load AAPL data by default when page loads
