@@ -1,0 +1,12 @@
+version: '3.8'
+services:
+  stock-predictor:
+    build: .
+    container_name: stock_prediction_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
